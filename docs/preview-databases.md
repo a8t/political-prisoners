@@ -14,7 +14,7 @@ Shared staging (`:9002`) and prod (`:9003`) are untouched. Default Preview still
 ## Expected CI until secrets are set
 
 - **`provision` / `teardown`** will fail with an explicit “missing GitHub Actions secrets” error until the table below is filled in. That is intentional — do not force a green run without credentials.
-- **Vercel Preview** on Action-only branches (no `package.json`) is skipped via `vercel.json` `ignoreCommand` (`test -f package.json`). Once the Payload/Next app lands on the branch (or on `main`), Vercel builds normally.
+- **Vercel Preview** on Action-only branches (no `package.json`) is skipped via `vercel.json` `ignoreCommand` (exit `0` = skip, exit `1` = build — inverted from shell `test -f` intuition). Once the Payload/Next app lands on the branch (or on `main`), Vercel builds normally.
 
 Cloud agents and the Homelab PAT cannot write Actions secrets on this repo (GitHub returns **403** on `…/actions/secrets` / public-key). Andy (or anyone with admin) must set them in the UI or with a token that has `actions` secrets write / repo admin.
 
