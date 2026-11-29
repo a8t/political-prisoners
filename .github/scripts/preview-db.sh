@@ -18,6 +18,9 @@
 #   COOLIFY_DESTINATION_UUID (default coolify network)
 #   PUBLIC_PORT_BASE         (default 9100; port = base + PR%800)
 #   MIGRATE_COMMAND          (optional; run after create with DATABASE_URL set)
+#   PAYLOAD_SECRET, PREVIEW_ADMIN_EMAIL, PREVIEW_ADMIN_PASSWORD — seed Payload admin
+#   PREVIEW_ADMIN_NAME       (optional display name)
+#   SKIP_PREVIEW_ADMIN_SEED  (set to 1 to skip seed even when secrets are present)
 #   GITHUB_TOKEN, GITHUB_REPOSITORY, PR_NUMBER — for PR comments
 set -euo pipefail
 
@@ -267,6 +270,11 @@ EOF
     DATABASE_URL="$db_url" DATABASE_URL_UNPOOLED="$db_url" bash -lc "$MIGRATE_COMMAND"
   fi
 
+  local admin_note="Skipped (set \`PAYLOAD_SECRET\`, \`PREVIEW_ADMIN_EMAIL\`, \`PREVIEW_ADMIN_PASSWORD\` Actions secrets to enable)."
+  if seed_preview_admin "$db_url"; then
+    admin_note="Seeded \`${PREVIEW_ADMIN_EMAIL}\` (password is Actions secret \`PREVIEW_ADMIN_PASSWORD\` / 1P Homelab-Agent \`political-prisoners preview admin\` — not posted here)."
+  fi
+
   # Persist non-secret outputs for the workflow
   if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
     {
@@ -289,12 +297,44 @@ A fresh Coolify Postgres was provisioned for this PR (Neon-style branch DB).
 | Host / port | \`${COOLIFY_DB_HOST}:${PUBLIC_PORT}\` |
 | Database / user | \`${DB_DBNAME}\` / \`${DB_USER}\` |
 | Git branch | \`${GIT_BRANCH}\` |
+| Payload admin | ${admin_note} |
 
-\`DATABASE_URL\` and \`DATABASE_URL_UNPOOLED\` were set as **encrypted Vercel Preview env vars for this branch only**. Connection credentials are not posted here.
+\`DATABASE_URL\` and \`DATABASE_URL_UNPOOLED\` were set as **encrypted Vercel Preview env vars for this branch only**. DB and admin passwords are not posted here.
 
 Closing or merging this PR deletes the database and cleans those branch env vars.
 EOF
 )"
+}
+
+seed_preview_admin() {
+  local db_url="$1"
+  if [[ "${SKIP_PREVIEW_ADMIN_SEED:-}" == "1" ]]; then
+    echo "SKIP_PREVIEW_ADMIN_SEED=1 — not seeding admin"
+    return 1
+  fi
+  if [[ -z "${PAYLOAD_SECRET:-}" || -z "${PREVIEW_ADMIN_EMAIL:-}" || -z "${PREVIEW_ADMIN_PASSWORD:-}" ]]; then
+    echo "Preview admin seed skipped (PAYLOAD_SECRET / PREVIEW_ADMIN_EMAIL / PREVIEW_ADMIN_PASSWORD not all set)"
+    return 1
+  fi
+  if [[ ! -f package.json ]]; then
+    echo "No package.json — cannot seed Payload admin yet"
+    return 1
+  fi
+
+  echo "Installing deps + seeding Payload preview admin"
+  # development so db-postgres will push schema onto an empty preview DB
+  export DATABASE_URL="$db_url"
+  export DATABASE_URL_UNPOOLED="$db_url"
+  export PAYLOAD_SECRET
+  export PREVIEW_ADMIN_EMAIL
+  export PREVIEW_ADMIN_PASSWORD
+  export PREVIEW_ADMIN_NAME="${PREVIEW_ADMIN_NAME:-Preview Admin}"
+  export NODE_ENV=development
+
+  corepack enable
+  corepack prepare pnpm@10 --activate
+  pnpm install --frozen-lockfile
+  pnpm run seed:preview-admin
 }
 
 destroy_db() {
