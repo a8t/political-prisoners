@@ -1,6 +1,6 @@
 name: Preview database
 
-# Neon-like per-PR Postgres on Coolify (vps-coolify) + Vercel preview env.
+# Neon-like per-PR Postgres on Coolify (vps-coolify) + Vercel preview env + Payload admin seed.
 # See docs/preview-databases.md for required secrets.
 
 on:
@@ -19,13 +19,18 @@ jobs:
   provision:
     if: github.event.action != 'closed'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Install jq
         run: sudo apt-get update -qq && sudo apt-get install -y -qq jq
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
 
       - name: Check required Actions secrets
         env:
@@ -49,11 +54,10 @@ jobs:
             echo "::error::Preview DB provision cannot run — missing GitHub Actions secrets: ${missing[*]}"
             echo "Add them under Settings → Secrets and variables → Actions."
             echo "Sources (1Password Homelab-Agent) are listed in docs/preview-databases.md."
-            echo "This failure is expected until Andy enables those secrets; do not treat it as an Action bug."
             exit 1
           fi
 
-      - name: Create preview Postgres + Vercel branch env
+      - name: Create preview Postgres + Vercel branch env + seed admin
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           GIT_BRANCH: ${{ github.head_ref }}
@@ -75,6 +79,11 @@ jobs:
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
           VERCEL_TEAM_ID: ${{ secrets.VERCEL_TEAM_ID }}
           MIGRATE_COMMAND: ${{ vars.MIGRATE_COMMAND }}
+          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+          PREVIEW_ADMIN_EMAIL: ${{ secrets.PREVIEW_ADMIN_EMAIL }}
+          PREVIEW_ADMIN_PASSWORD: ${{ secrets.PREVIEW_ADMIN_PASSWORD }}
+          PREVIEW_ADMIN_NAME: ${{ vars.PREVIEW_ADMIN_NAME }}
+          SKIP_PREVIEW_ADMIN_SEED: ${{ vars.SKIP_PREVIEW_ADMIN_SEED }}
         run: |
           chmod +x .github/scripts/coolify-api.sh .github/scripts/preview-db.sh
           .github/scripts/preview-db.sh create
