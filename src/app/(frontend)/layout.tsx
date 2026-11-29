@@ -1,6 +1,7 @@
 import { Inter } from 'next/font/google'
 import React from 'react'
 
+import { PostHogAnalytics } from '@/components/PostHogAnalytics'
 import { SiteFooter } from '@/components/SiteFooter'
 import { SiteHeader } from '@/components/SiteHeader'
 import { getPayloadClient } from '@/lib/payload'
@@ -48,6 +49,7 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
   return (
     <html lang="en" className={inter.variable}>
       <body className="flex min-h-screen flex-col font-sans">
+        <PostHogAnalytics />
         <SiteHeader siteTitle={siteTitle} links={mainLinks} />
         <main className="flex-1">{children}</main>
         <SiteFooter siteTitle={siteTitle} blurb={footerBlurb} contactEmail={contactEmail} />

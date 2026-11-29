@@ -58,6 +58,20 @@ Open:
 | `DATABASE_URL_UNPOOLED` | optional | Already on Vercel for tooling; Payload uses `DATABASE_URL`. |
 | `PAYLOAD_SECRET` | yes | Long random secret (`openssl rand -hex 32`). Stored in 1Password and set on Vercel (all envs). |
 | `NEXT_PUBLIC_SERVER_URL` | recommended for deploy | e.g. `https://your-deployment.vercel.app` |
+| `NEXT_PUBLIC_POSTHOG_KEY` | optional (analytics) | PostHog project API key (`phc_…`). **Different key per env** (local / Preview / Production). Leave unset locally to disable. |
+| `NEXT_PUBLIC_POSTHOG_HOST` | optional (analytics) | Usually `https://us.i.posthog.com` (US cloud). Set alongside the key. |
+
+### PostHog
+
+Public routes capture pageviews via `posthog-js` (mounted only from the `(frontend)` layout — Payload `/admin` is not tracked).
+
+Use **separate PostHog projects** (or at least distinct project keys) for local, Preview, and Production. Wire them with the same env var names; on Vercel, scope each value to **Development**, **Preview**, or **Production** only so preview traffic never lands in prod analytics.
+
+Suggested 1Password items (Homelab-Agent), once keys exist:
+
+- `political-prisoners PostHog production`
+- `political-prisoners PostHog preview`
+- `political-prisoners PostHog local` (optional)
 
 ### Vercel
 
@@ -66,7 +80,7 @@ Project already exists — do **not** recreate:
 - Dashboard: https://vercel.com/a8ts-projects/political-prisoners  
 - GitHub: `a8t/political-prisoners`
 
-`DATABASE_URL` / `DATABASE_URL_UNPOOLED` and **`PAYLOAD_SECRET`** are configured. Optionally set `NEXT_PUBLIC_SERVER_URL` when the public domain is known.
+`DATABASE_URL` / `DATABASE_URL_UNPOOLED` and **`PAYLOAD_SECRET`** are configured. Optionally set `NEXT_PUBLIC_SERVER_URL` when the public domain is known. After creating env-specific PostHog projects, set `NEXT_PUBLIC_POSTHOG_KEY` + `NEXT_PUBLIC_POSTHOG_HOST` on each matching Vercel environment.
 
 ## Preview databases
 
