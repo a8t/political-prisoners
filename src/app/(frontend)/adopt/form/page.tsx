@@ -39,6 +39,9 @@ async function submitAdoptForm(formData: FormData) {
   redirect('/adopt/thanks')
 }
 
+const fieldClass =
+  'mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-red-500 focus:outline-none focus:ring-red-500 sm:text-sm'
+
 export default async function AdoptFormRoute({
   searchParams,
 }: {
@@ -64,23 +67,31 @@ export default async function AdoptFormRoute({
   }
 
   return (
-    <div className="page">
-      <h1>Adopt registration</h1>
-      <p className="lede">
-        Draft form — submissions are stored in the Adopt submissions collection for organizers.
-      </p>
+    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
+      <header className="border-b border-gray-200 pb-5">
+        <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+          Adopt registration
+        </h1>
+        <p className="mt-4 text-lg text-gray-500">
+          Submissions are stored in the Adopt submissions collection for organizers.
+        </p>
+      </header>
 
       {params.error === 'missing' ? (
-        <p className="notice">Please choose a prisoner and fill in your name and email.</p>
+        <div className="mt-6 rounded-md bg-red-50 p-4 text-sm text-red-700">
+          Please choose a prisoner and fill in your name and email.
+        </div>
       ) : null}
       {params.error === 'save' ? (
-        <p className="notice">We could not save your registration. Try again or email the campaign.</p>
+        <div className="mt-6 rounded-md bg-red-50 p-4 text-sm text-red-700">
+          We could not save your registration. Try again or email the campaign.
+        </div>
       ) : null}
 
-      <form action={submitAdoptForm} className="form">
-        <label>
+      <form action={submitAdoptForm} className="mt-8 space-y-6">
+        <label className="block text-sm font-medium text-gray-700">
           Prisoner
-          <select name="prisoner" required defaultValue="">
+          <select name="prisoner" required defaultValue="" className={fieldClass}>
             <option value="" disabled>
               Select someone…
             </option>
@@ -91,39 +102,44 @@ export default async function AdoptFormRoute({
             ))}
           </select>
         </label>
-        <label>
+        <label className="block text-sm font-medium text-gray-700">
           Your name
-          <input name="contactName" required type="text" />
+          <input name="contactName" required type="text" className={fieldClass} />
         </label>
-        <label>
+        <label className="block text-sm font-medium text-gray-700">
           Email
-          <input name="contactEmail" required type="email" />
+          <input name="contactEmail" required type="email" className={fieldClass} />
         </label>
-        <label>
+        <label className="block text-sm font-medium text-gray-700">
           Phone
-          <input name="contactPhone" type="tel" />
+          <input name="contactPhone" type="tel" className={fieldClass} />
         </label>
-        <label>
+        <label className="block text-sm font-medium text-gray-700">
           Organization
-          <input name="organizationName" type="text" />
+          <input name="organizationName" type="text" className={fieldClass} />
         </label>
-        <label>
-          City
-          <input name="city" type="text" />
-        </label>
-        <label>
-          Province / state
-          <input name="province" type="text" />
-        </label>
-        <label>
-          Country
-          <input name="country" type="text" />
-        </label>
-        <label>
+        <div className="grid gap-6 sm:grid-cols-3">
+          <label className="block text-sm font-medium text-gray-700">
+            City
+            <input name="city" type="text" className={fieldClass} />
+          </label>
+          <label className="block text-sm font-medium text-gray-700">
+            Province / state
+            <input name="province" type="text" className={fieldClass} />
+          </label>
+          <label className="block text-sm font-medium text-gray-700">
+            Country
+            <input name="country" type="text" className={fieldClass} />
+          </label>
+        </div>
+        <label className="block text-sm font-medium text-gray-700">
           Message
-          <textarea name="message" />
+          <textarea name="message" rows={4} className={fieldClass} />
         </label>
-        <button className="button" type="submit">
+        <button
+          type="submit"
+          className="inline-flex w-full items-center justify-center rounded-md border border-transparent bg-red-600 px-6 py-3 text-base font-medium text-white shadow-sm transition hover:bg-red-500 sm:w-auto"
+        >
           Submit registration
         </button>
       </form>
