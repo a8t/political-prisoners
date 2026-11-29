@@ -11,6 +11,13 @@ Workflow: [`.github/workflows/preview-database.yml`](../.github/workflows/previe
 
 Shared staging (`:9002`) and prod (`:9003`) are untouched. Default Preview still points at staging until a branch-specific override exists.
 
+## Expected CI until secrets are set
+
+- **`provision` / `teardown`** will fail with an explicit “missing GitHub Actions secrets” error until the table below is filled in. That is intentional — do not force a green run without credentials.
+- **Vercel Preview** on Action-only branches (no `package.json`) is skipped via `vercel.json` `ignoreCommand` (`test -f package.json`). Once the Payload/Next app lands on the branch (or on `main`), Vercel builds normally.
+
+Cloud agents and the Homelab PAT cannot write Actions secrets on this repo (GitHub returns **403** on `…/actions/secrets` / public-key). Andy (or anyone with admin) must set them in the UI or with a token that has `actions` secrets write / repo admin.
+
 ## How Andy enables secrets
 
 Repo → **Settings → Secrets and variables → Actions**.
