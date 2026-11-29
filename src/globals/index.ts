@@ -1,0 +1,5 @@
+export { ActPage } from './ActPage'
+export { Homepage } from './Homepage'
+export { LearnPage } from './LearnPage'
+export { Navigation } from './Navigation'
+export { SiteSettings } from './SiteSettings'
