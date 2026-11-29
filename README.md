@@ -92,7 +92,7 @@ Kitchen-sink Sanity plugs (pricing, LaTeX, Instagram, experiments, etc.) are **n
 | `/pages/[slug]` | Extra CMS landing pages |
 | `/admin` | Payload admin |
 
-Not pixel-perfect vs the Gatsby site; UI is intentionally draft-quality.
+Public UI uses Tailwind CSS with Tailwind UI–style patterns from the legacy Gatsby site (red CTAs, Inter, dark hero). Still draft content/copy — not a full asset migration.
 
 ## Useful scripts
 

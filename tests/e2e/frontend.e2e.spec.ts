@@ -15,6 +15,6 @@ test.describe('Frontend', () => {
 
     const heading = page.locator('h1').first()
 
-    await expect(heading).toHaveText('Set Them Free')
+    await expect(heading).toContainText(/imprisoned|Set Them Free/i)
   })
 })

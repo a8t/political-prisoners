@@ -52,49 +52,77 @@ export default async function LearnRoute() {
   }
 
   return (
-    <div className="page">
-      <h1>{heading}</h1>
-      <p className="lede">{intro}</p>
+    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <header className="border-b border-gray-200 pb-5">
+        <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+          {heading}
+        </h1>
+        <p className="mt-4 max-w-3xl text-lg text-gray-500">{intro}</p>
+      </header>
 
-      <section className="section">
-        <h2>{featuredHeading}</h2>
-        <PrisonerList items={featured} empty="No featured prisoners yet — mark records as Featured in admin." />
-      </section>
-
-      <section className="section">
-        <h2>{priorityHeading}</h2>
-        <PrisonerList
-          items={priority}
-          empty="No priority-release cases yet — use “Priority for urgent release” in admin."
-        />
-      </section>
-
-      <section className="section">
-        <h2>{allHeading}</h2>
-        <PrisonerList items={all} empty="No prisoners in the CMS yet. Import from Airtable or add them in admin." />
-      </section>
+      <PrisonerSection id="featured" title={featuredHeading} items={featured} empty="No featured prisoners yet — mark records as Featured in admin." />
+      <PrisonerSection
+        id="priority"
+        title={priorityHeading}
+        items={priority}
+        empty="No priority-release cases yet — use “Priority for urgent release” in admin."
+      />
+      <PrisonerSection
+        id="all"
+        title={allHeading}
+        items={all}
+        empty="No prisoners in the CMS yet. Import from Airtable or add them in admin."
+      />
     </div>
   )
 }
 
-function PrisonerList({ items, empty }: { items: PrisonerCard[]; empty: string }) {
-  if (!items.length) {
-    return <p className="muted">{empty}</p>
-  }
-
+function PrisonerSection({
+  id,
+  title,
+  items,
+  empty,
+}: {
+  id: string
+  title: string
+  items: PrisonerCard[]
+  empty: string
+}) {
   return (
-    <ul className="list">
-      {items.map((prisoner) => (
-        <li key={prisoner.id}>
-          {prisoner.priorityRelease ? <span className="badge">Priority</span> : null}
-          {prisoner.featured ? <span className="badge">Featured</span> : null}
-          <strong>{prisoner.fullName}</strong>
-          {prisoner.detentionCenter ? (
-            <span className="muted"> — {prisoner.detentionCenter}</span>
-          ) : null}
-          {prisoner.summary ? <p className="muted">{prisoner.summary}</p> : null}
-        </li>
-      ))}
-    </ul>
+    <section id={id} className="mt-12 scroll-mt-24">
+      <h2 className="text-2xl font-bold text-gray-900">{title}</h2>
+      {!items.length ? (
+        <p className="mt-4 text-base text-gray-500">{empty}</p>
+      ) : (
+        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((prisoner) => (
+            <li
+              key={prisoner.id}
+              className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md"
+            >
+              <div className="mb-2 flex flex-wrap gap-2">
+                {prisoner.priorityRelease ? (
+                  <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-red-800">
+                    Priority
+                  </span>
+                ) : null}
+                {prisoner.featured ? (
+                  <span className="inline-flex items-center rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-medium text-teal-800">
+                    Featured
+                  </span>
+                ) : null}
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900">{prisoner.fullName}</h3>
+              {prisoner.detentionCenter ? (
+                <p className="mt-1 text-sm text-gray-500">{prisoner.detentionCenter}</p>
+              ) : null}
+              {prisoner.summary ? (
+                <p className="mt-3 text-sm leading-6 text-gray-600">{prisoner.summary}</p>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   )
 }
