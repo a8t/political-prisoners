@@ -6,11 +6,11 @@ import { getPayloadClient } from '@/lib/payload'
 async function submitAdoptForm(formData: FormData) {
   'use server'
 
-  const prisoner = String(formData.get('prisoner') || '')
+  const prisonerId = Number(formData.get('prisoner'))
   const contactName = String(formData.get('contactName') || '')
   const contactEmail = String(formData.get('contactEmail') || '')
 
-  if (!prisoner || !contactName || !contactEmail) {
+  if (!Number.isFinite(prisonerId) || !contactName || !contactEmail) {
     redirect('/adopt/form?error=missing')
   }
 
@@ -19,7 +19,7 @@ async function submitAdoptForm(formData: FormData) {
     await payload.create({
       collection: 'adopt-submissions',
       data: {
-        prisoner: Number.isNaN(Number(prisoner)) ? prisoner : Number(prisoner),
+        prisoner: prisonerId,
         contactName,
         contactEmail,
         contactPhone: String(formData.get('contactPhone') || '') || undefined,
