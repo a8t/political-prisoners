@@ -1,0 +1,4 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "ignoreCommand": "bash -c 'if [ -f package.json ]; then echo \"package.json present — building\"; exit 1; else echo \"No package.json — skipping Vercel Preview\"; exit 0; fi'"
+}
