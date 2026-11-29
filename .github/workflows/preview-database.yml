@@ -1,0 +1,85 @@
+name: Preview database
+
+# Neon-like per-PR Postgres on Coolify (vps-coolify) + Vercel preview env.
+# See docs/preview-databases.md for required secrets.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: preview-db-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  provision:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install jq
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq jq
+
+      - name: Create preview Postgres + Vercel branch env
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GIT_BRANCH: ${{ github.head_ref }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          COOLIFY_ACCESS_MODE: ${{ vars.COOLIFY_ACCESS_MODE }}
+          COOLIFY_BASE_URL: ${{ vars.COOLIFY_BASE_URL }}
+          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+          COOLIFY_SSH_HOST: ${{ secrets.COOLIFY_SSH_HOST }}
+          COOLIFY_SSH_USER: ${{ secrets.COOLIFY_SSH_USER }}
+          COOLIFY_SSH_KEY: ${{ secrets.COOLIFY_SSH_KEY }}
+          COOLIFY_API_ALLOWLIST_IP: ${{ secrets.COOLIFY_API_ALLOWLIST_IP }}
+          COOLIFY_DB_HOST: ${{ vars.COOLIFY_DB_HOST }}
+          COOLIFY_SERVER_UUID: ${{ vars.COOLIFY_SERVER_UUID }}
+          COOLIFY_PROJECT_UUID: ${{ vars.COOLIFY_PROJECT_UUID }}
+          COOLIFY_ENVIRONMENT_UUID: ${{ vars.COOLIFY_ENVIRONMENT_UUID }}
+          COOLIFY_DESTINATION_UUID: ${{ vars.COOLIFY_DESTINATION_UUID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_TEAM_ID: ${{ secrets.VERCEL_TEAM_ID }}
+          MIGRATE_COMMAND: ${{ vars.MIGRATE_COMMAND }}
+        run: |
+          chmod +x .github/scripts/coolify-api.sh .github/scripts/preview-db.sh
+          .github/scripts/preview-db.sh create
+
+  teardown:
+    if: github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install jq
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq jq
+
+      - name: Delete preview Postgres + clean Vercel env
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GIT_BRANCH: ${{ github.head_ref }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          COOLIFY_ACCESS_MODE: ${{ vars.COOLIFY_ACCESS_MODE }}
+          COOLIFY_BASE_URL: ${{ vars.COOLIFY_BASE_URL }}
+          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+          COOLIFY_SSH_HOST: ${{ secrets.COOLIFY_SSH_HOST }}
+          COOLIFY_SSH_USER: ${{ secrets.COOLIFY_SSH_USER }}
+          COOLIFY_SSH_KEY: ${{ secrets.COOLIFY_SSH_KEY }}
+          COOLIFY_API_ALLOWLIST_IP: ${{ secrets.COOLIFY_API_ALLOWLIST_IP }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_TEAM_ID: ${{ secrets.VERCEL_TEAM_ID }}
+        run: |
+          chmod +x .github/scripts/coolify-api.sh .github/scripts/preview-db.sh
+          .github/scripts/preview-db.sh destroy
